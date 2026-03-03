@@ -1,0 +1,158 @@
+import { useState, useMemo, useCallback, useEffect } from "react";
+import { useMovies } from "../../app/store/movieContext.jsx";
+import { useDebounce } from "../../hooks/useDebounce.js";
+import { movieService } from "../../services/MovieService.js";
+import { movieFactory } from "../../domain/factories/movieFactory.js";
+import { AddToWatchlistCommand } from "../../domain/commands/AddToWatchlistCommand.js";
+import { commandHistory } from "../../domain/commands/CommandHistory.js";
+import { SortStrategyFactory } from "../../domain/strategies/SortStrategyFactory.js";
+import SearchBar from "../atom/SearchBar.jsx";
+import MovieCard from "../molecules/MovieCard.jsx";
+
+export default function Home() {
+  const { state, dispatch } = useMovies();
+  const [query, setQuery] = useState("");
+  const [sortType, setSortType] = useState("rating");
+  const [error, setError] = useState("");
+
+  const debouncedQuery = useDebounce(query, 500);
+
+  // SAFE SEARCH
+  useEffect(() => {
+    if (!debouncedQuery) return;
+
+    let ignore = false;
+
+    const run = async () => {
+      try {
+        setError("");
+
+        const data = await movieService.searchMovies(
+          debouncedQuery
+        );
+
+        if (ignore) return;
+
+        const movies =
+          movieFactory.fromSearchResponse(data);
+
+        dispatch({
+          type: "SEARCH_SUCCESS",
+          payload: movies,
+        });
+      } catch (e) {
+        console.error(e);
+        setError("Search failed");
+      }
+    };
+
+    run();
+
+    return () => {
+      ignore = true;
+    };
+  }, [debouncedQuery, dispatch]);
+
+  // SORT
+  const sortedMovies = useMemo(() => {
+    try {
+      const strategy = SortStrategyFactory.get(sortType);
+      return strategy(state?.movies ?? []);
+    } catch {
+      return state?.movies ?? [];
+    }
+  }, [state?.movies, sortType]);
+
+  // COMMAND
+  const handleAdd = useCallback(
+    (movie) => {
+      const cmd = new AddToWatchlistCommand(movie, dispatch);
+      commandHistory.execute(cmd);
+    },
+    [dispatch]
+  );
+
+  const handleUndo = () => commandHistory.undo();
+
+  // ANALYTICS
+  const avgRating = useMemo(() => {
+    const list = state?.watchlist ?? [];
+    if (!list.length) return 0;
+
+    return (
+      list.reduce((a, m) => a + (m.rating || 0), 0) /
+      list.length
+    ).toFixed(1);
+  }, [state?.watchlist]);
+
+  return (
+    <div style={{ 
+      minHeight: '100vh',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      padding: '20px',
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    }}>
+      <div style={{
+        maxWidth: '1200px',
+        margin: '0 auto'
+      }}>
+        <header style={{
+          textAlign: 'center',
+          marginBottom: '40px',
+          color: 'white'
+        }}>
+          <h1 style={{
+            fontSize: '3rem',
+            marginBottom: '10px',
+            textShadow: '2px 2px 4px rgba(0,0,0,0.3)',
+            fontWeight: 'bold'
+          }}>🎬 Movie Explorer</h1>
+          <p style={{
+            fontSize: '1.2rem',
+            opacity: 0.9,
+            margin: 0
+          }}>Discover amazing movies with TMDB</p>
+        </header>
+
+        <div style={{
+          background: 'rgba(255, 255, 255, 0.95)',
+          borderRadius: '15px',
+          padding: '30px',
+          marginBottom: '30px',
+          boxShadow: '0 8px 32px rgba(0,0,0,0.1)',
+          backdropFilter: 'blur(10px)'
+        }}>
+
+      <SearchBar value={query} onChange={setQuery} />
+
+      <button onClick={handleUndo}>Undo</button>
+
+      <div>Watchlist Avg Rating: {avgRating}</div>
+
+      <select
+        value={sortType}
+        onChange={(e) => setSortType(e.target.value)}
+      >
+        <option value="rating">Rating</option>
+        <option value="title">Title</option>
+        <option value="year">Year</option>
+      </select>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
+
+      <div
+        style={{
+          display: "grid",
+          gap: 12,
+          marginTop: 20,
+          gridTemplateColumns:
+            "repeat(auto-fill, minmax(160px, 1fr))",
+        }}
+      >
+        {sortedMovies.map((m) => (
+          <MovieCard key={m.id} movie={m} onAdd={handleAdd} />
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,158 @@
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+/* NAVBAR */
+
+.navbar {
+  display: flex;
+  justify-content: space-between; /* pushes right */
+  align-items: center;
+  padding: 14px 24px;
+  background: linear-gradient(90deg, #0f2027, #203a43);
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.watchlist-btn {
+  background: #ff7a18;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: white;
+}
+
+/* SEARCH */
+
+.search-container {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0;
+}
+
+.search-input {
+  width: 420px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 2px solid #ff7a18;
+  background: #1e293b;
+  color: white;
+}
+
+/* MOVIES */
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+.movie-card {
+  background: #111;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.add-btn {
+  background: #ff7a18;
+  border: none;
+  padding: 8px 12px;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* poster */
+
+.movie-poster {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.no-poster {
+  height: 260px;
+  background: #222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+/* watchlist header */
+
+.watchlist-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+}
+
+.home-btn {
+  background: #ff7a18;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.loading {
+  text-align: center;
+  margin-top: 20px;
+}
+/* HERO */
+.details-hero {
+  height: 70vh;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.hero-content {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  max-width: 600px;
+}
+
+.trailer-section {
+  padding: 30px;
+}
+
+.movie-info {
+  padding: 30px;
+}
+
+.cast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.cast-card img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.watchlist-btn,
+.back-home,
+.home-btn {
+  padding: 10px 18px;
+  background: #e50914;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
